@@ -49,7 +49,7 @@ export default function Home() {
     <main className="flex flex-1 items-start justify-center bg-zinc-50 px-4 py-16 dark:bg-zinc-950">
       <div className="w-full max-w-md">
         <h1 className="mb-6 text-center text-3xl font-bold text-zinc-900 dark:text-zinc-50">
-          ToDo リスト
+          タスク管理アプリ
         </h1>
 
         {/* 入力フォーム */}

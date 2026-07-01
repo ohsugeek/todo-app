@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "シンプルToDoアプリ",
+  title: "タスク管理アプリ",
   description: "TypeScript と Next.js で作るシンプルな ToDo アプリ",
 };
 
