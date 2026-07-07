@@ -1,8 +1,14 @@
+import { redirect } from "next/navigation";
 import { getTodos } from "@/app/actions";
+import { verifySession } from "@/app/lib/session";
 import TodoList from "@/app/todo-list";
 
-// サーバーコンポーネント: Neon から ToDo 一覧を取得してクライアントに渡す
+// サーバーコンポーネント: 未ログインならログイン画面へ、ログイン中ならNeonから
+// ログインユーザー自身の ToDo 一覧を取得してクライアントに渡す
 export default async function Home() {
+  const session = await verifySession();
+  if (!session) redirect("/login");
+
   const todos = await getTodos();
 
   return (
