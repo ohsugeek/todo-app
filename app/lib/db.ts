@@ -61,4 +61,15 @@ export async function ensureSchema() {
     const message = err instanceof Error ? err.message : "";
     if (!/already exists/i.test(message)) throw err;
   }
+
+  // AI が自動で割り当てるカテゴリ。既存 todos にも後付けできるよう冪等な ALTER で追加する。
+  // 未分類(古い行)や分類失敗時は NULL のままになり得る。
+  try {
+    await sql`
+      ALTER TABLE todos ADD COLUMN IF NOT EXISTS category TEXT
+    `;
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "";
+    if (!/already exists/i.test(message)) throw err;
+  }
 }

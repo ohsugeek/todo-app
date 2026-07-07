@@ -8,6 +8,23 @@ import {
   type Todo,
 } from "@/app/actions";
 
+// カテゴリごとのバッジ配色(ライト/ダーク両対応)。未知のカテゴリは灰色にフォールバックする。
+const CATEGORY_STYLES: Record<string, string> = {
+  仕事: "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
+  プライベート: "bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300",
+  買い物: "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
+  健康: "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300",
+  学習: "bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300",
+  その他: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
+};
+
+function categoryClass(category?: string | null): string {
+  return (
+    (category && CATEGORY_STYLES[category]) ||
+    "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
+  );
+}
+
 export default function TodoList({
   initialTodos,
   showOwner = false,
@@ -27,11 +44,11 @@ export default function TodoList({
     if (text === "") return; // 空文字は追加しない
     setInput("");
     startTransition(async () => {
-      await addTodoAction(text);
-      setTodos((prev) => [
-        { id: Math.max(0, ...prev.map((t) => t.id)) + 1, text, completed: false },
-        ...prev,
-      ]);
+      // サーバー側で採番・カテゴリ分類まで済ませた実データを受け取り、そのまま先頭に追加する
+      const created = await addTodoAction(text);
+      if (created) {
+        setTodos((prev) => [created, ...prev]);
+      }
     });
   };
 
@@ -122,6 +139,15 @@ export default function TodoList({
                   {showOwner && todo.owner && (
                     <span className="mr-2 rounded bg-zinc-100 px-1.5 py-0.5 align-middle text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                       {todo.owner}
+                    </span>
+                  )}
+                  {todo.category && (
+                    <span
+                      className={`mr-2 rounded px-1.5 py-0.5 align-middle text-xs font-medium ${categoryClass(
+                        todo.category
+                      )}`}
+                    >
+                      {todo.category}
                     </span>
                   )}
                   {todo.text}
