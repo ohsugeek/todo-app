@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { cache } from "react";
 import { SignJWT, jwtVerify } from "jose";
 
@@ -11,9 +12,13 @@ const secretKey = process.env.SESSION_SECRET;
 if (!secretKey) throw new Error("SESSION_SECRET が設定されていません");
 const encodedKey = new TextEncoder().encode(secretKey);
 
+// ユーザーのロール(3段階)
+export type Role = "admin" | "leader" | "user";
+
 export type SessionPayload = {
   userId: number;
   userLoginId: string;
+  role: Role;
 };
 
 // セッション用JWTを発行してhttpOnly Cookieにセットする
@@ -55,8 +60,33 @@ export const verifySession = cache(async (): Promise<SessionPayload | null> => {
     if (typeof payload.userId !== "number" || typeof payload.userLoginId !== "string") {
       return null;
     }
-    return { userId: payload.userId, userLoginId: payload.userLoginId };
+    // role は寛容にパースする: 欠落・不正値は "user" に倒す。
+    // これにより role 導入前に発行済みの JWT を無効化せず(強制ログアウトを避ける)。
+    const role: Role =
+      payload.role === "admin" || payload.role === "leader" ? payload.role : "user";
+    return { userId: payload.userId, userLoginId: payload.userLoginId, role };
   } catch {
     return null;
   }
 });
+
+// ログイン必須。未ログインなら /login へ。
+export async function requireSession(): Promise<SessionPayload> {
+  const session = await verifySession();
+  if (!session) redirect("/login");
+  return session;
+}
+
+// 管理者専用。管理者以外はトップへ。
+export async function requireAdmin(): Promise<SessionPayload> {
+  const session = await requireSession();
+  if (session.role !== "admin") redirect("/");
+  return session;
+}
+
+// リーダー専用。リーダー以外はトップへ。
+export async function requireLeader(): Promise<SessionPayload> {
+  const session = await requireSession();
+  if (session.role !== "leader") redirect("/");
+  return session;
+}

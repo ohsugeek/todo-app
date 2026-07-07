@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { verifySession } from "@/app/lib/session";
@@ -34,6 +35,23 @@ export default async function RootLayout({
       <body className="min-h-full flex flex-col">
         {session && (
           <header className="flex items-center justify-end gap-4 border-b border-zinc-200 bg-white px-4 py-3 text-sm dark:border-zinc-800 dark:bg-zinc-900">
+            {/* 管理者だけがユーザー管理へ、リーダーだけがメンバー進捗へアクセスできる */}
+            {session.role === "admin" && (
+              <Link
+                href="/admin"
+                className="text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+              >
+                ユーザー管理
+              </Link>
+            )}
+            {session.role === "leader" && (
+              <Link
+                href="/team"
+                className="text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+              >
+                メンバー進捗
+              </Link>
+            )}
             <span className="text-zinc-600 dark:text-zinc-400">
               {session.userLoginId} でログイン中
             </span>

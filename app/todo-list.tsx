@@ -8,7 +8,13 @@ import {
   type Todo,
 } from "@/app/actions";
 
-export default function TodoList({ initialTodos }: { initialTodos: Todo[] }) {
+export default function TodoList({
+  initialTodos,
+  showOwner = false,
+}: {
+  initialTodos: Todo[];
+  showOwner?: boolean; // 管理者の全件表示時は所有者ラベルを出す
+}) {
   // 入力欄の文字列
   const [input, setInput] = useState("");
   // ToDo の一覧(Neon から取得した初期値をベースに、DB更新後は再取得して同期する)
@@ -54,9 +60,14 @@ export default function TodoList({ initialTodos }: { initialTodos: Todo[] }) {
 
   return (
     <div className="w-full max-w-md">
-      <h1 className="mb-6 text-center text-3xl font-bold text-zinc-900 dark:text-zinc-50">
+      <h1 className="mb-2 text-center text-3xl font-bold text-zinc-900 dark:text-zinc-50">
         タスク管理アプリ
       </h1>
+      {showOwner && (
+        <p className="mb-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
+          管理者モード: 全ユーザーのタスクを表示・操作できます
+        </p>
+      )}
 
       {/* 入力フォーム */}
       <form
@@ -108,6 +119,11 @@ export default function TodoList({ initialTodos }: { initialTodos: Todo[] }) {
                       : "text-zinc-900 dark:text-zinc-50"
                   }`}
                 >
+                  {showOwner && todo.owner && (
+                    <span className="mr-2 rounded bg-zinc-100 px-1.5 py-0.5 align-middle text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+                      {todo.owner}
+                    </span>
+                  )}
                   {todo.text}
                 </span>
                 <button

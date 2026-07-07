@@ -23,16 +23,20 @@ export async function loginAction(
 
   await ensureSchema();
   const rows = await sql`
-    SELECT id, user_id, password_hash FROM users WHERE user_id = ${userId}
+    SELECT id, user_id, password_hash, role FROM users WHERE user_id = ${userId}
   `;
-  const user = rows[0] as { id: number; user_id: string; password_hash: string } | undefined;
+  const user = rows[0] as
+    | { id: number; user_id: string; password_hash: string; role: string }
+    | undefined;
 
   // ユーザーが存在するかどうかを区別しない汎用エラーメッセージにする
   if (!user || !(await bcrypt.compare(password, user.password_hash))) {
     return { error: "ユーザーIDまたはパスワードが違います" };
   }
 
-  await createSession({ userId: user.id, userLoginId: user.user_id });
+  // 不正値は "user" に倒してからセッションへ載せる
+  const role = user.role === "admin" || user.role === "leader" ? user.role : "user";
+  await createSession({ userId: user.id, userLoginId: user.user_id, role });
   redirect("/");
 }
 
